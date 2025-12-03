@@ -1,79 +1,223 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { StyleSheet, Platform } from 'react-native';
-
-import { Collapsible } from '@/components/Collapsible';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-import { EventHandlingDemo } from '@/components/EventHandlingDemo';
-import { useScale } from '@/hooks/useScale';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useColorScheme } from '@/hooks/useColorScheme';
+import { Colors } from '@/constants/Colors';
+import { FocusablePressable } from '@/components/FocusablePressable';
+import { TVRemoteHandler } from '@/components/TVRemoteHandler';
+import { useTVNavigation } from '@/hooks/useFocus';
 
 export default function FocusDemoScreen() {
-  const styles = useFocusDemoScreenStyles();
-  const scale = useScale();
+  const colorScheme = useColorScheme();
+  const colors = Colors[colorScheme ?? 'dark'];
+  const { lastEvent } = useTVNavigation();
+  const [focusEvents, setFocusEvents] = useState<string[]>([]);
+  const [blurEvents, setBlurEvents] = useState<string[]>([]);
+
+  const addFocusEvent = (element: string) => {
+    const event = `${element} focused - ${new Date().toLocaleTimeString()}`;
+    setFocusEvents(prev => [event, ...prev.slice(0, 4)]);
+  };
+
+  const addBlurEvent = (element: string) => {
+    const event = `${element} blurred - ${new Date().toLocaleTimeString()}`;
+    setBlurEvents(prev => [event, ...prev.slice(0, 4)]);
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <Ionicons
-          size={310 * scale}
-          name="tv-outline"
-          style={styles.headerImage}
-        />
-      }
-    >
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">TV event handling demo</ThemedText>
-      </ThemedView>
-      <ThemedText>
-        Demo of focus handling and TV remote event handling in{' '}
-        <ThemedText type="defaultSemiBold">Pressable</ThemedText> and{' '}
-        <ThemedText type="defaultSemiBold">Touchable</ThemedText> components.
-      </ThemedText>
-      <Collapsible title="How it works">
-        <ThemedText>
-          • On TV platforms, these components have "onFocus()" and "onBlur()"
-          props, in addition to the usual "onPress()". These can be used to
-          modify the style of the component when it is navigated to or navigated
-          away from by the TV focus engine.
-        </ThemedText>
-        <ThemedText>
-          • On web, Pressable has the above handlers, and also has
-          "onHoverIn()", and "onHoverOut()" props.
-        </ThemedText>
-        <ThemedText>
-          • In addition, the functional forms of the Pressable style prop and
-          the Pressable content, which in React Native core take a "pressed"
-          boolean parameter, can also take "focused" as a parameter on TV
-          platforms, and "hovered" as a parameter on web.
-        </ThemedText>
-        <ThemedText>
-          • As you use the arrow keys to navigate around the screen, the demo
-          uses the above props to update lists of recent events.
-        </ThemedText>
-        <ThemedText>
-          In RNTV 0.76 and above, `Pressable` and `Touchable` components receive
-          "focus", "blur", "pressIn", and "pressOut" events directly from native
-          code, for improved performance when navigating around the screen.
-        </ThemedText>
-      </Collapsible>
-      <EventHandlingDemo />
-    </ParallaxScrollView>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <TVRemoteHandler />
+      
+      <ScrollView style={styles.content}>
+        <View style={styles.titleContainer}>
+          <Text style={[styles.title, { color: colors.text }]}>TV Focus & Remote Demo</Text>
+        </View>
+
+        <Text style={[styles.subtitle, { color: colors.text }]}>
+          Current Remote Event: {lastEvent || 'None'}
+        </Text>
+
+        {/* Focusable Grid Demo */}
+        <View style={styles.demoSection}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Focus Navigation Grid</Text>
+          <Text style={[styles.sectionText, { color: colors.subtitle }]}>
+            Use DPAD to navigate between these focusable elements
+          </Text>
+          
+          <View style={styles.focusGrid}>
+            {[1, 2, 3, 4, 5, 6].map((item) => (
+              <FocusablePressable
+                key={item}
+                onFocus={() => addFocusEvent(`Button ${item}`)}
+                onBlur={() => addBlurEvent(`Button ${item}`)}
+                style={[styles.focusButton, { backgroundColor: colors.card }]}
+                focusedStyle={styles.focusButtonFocused}
+                nextFocusLeft={item === 1 ? undefined : -1}
+                nextFocusRight={item === 6 ? undefined : 1}
+                nextFocusUp={item <= 3 ? undefined : -3}
+                nextFocusDown={item > 3 ? undefined : 3}
+                hasTVPreferredFocus={item === 1}
+              >
+                <Text style={[styles.focusButtonText, { color: colors.text }]}>
+                  Button {item}
+                </Text>
+                <Text style={[styles.focusHint, { color: colors.subtitle }]}>
+                  Press SELECT
+                </Text>
+              </FocusablePressable>
+            ))}
+          </View>
+        </View>
+
+        {/* Event Logs */}
+        <View style={styles.eventLogs}>
+          <View style={styles.eventColumn}>
+            <Text style={[styles.eventTitle, { color: colors.tint }]}>Focus Events</Text>
+            {focusEvents.map((event, index) => (
+              <Text key={index} style={[styles.eventItem, { color: colors.text }]}>
+                {event}
+              </Text>
+            ))}
+            {focusEvents.length === 0 && (
+              <Text style={[styles.eventEmpty, { color: colors.subtitle }]}>
+                No focus events yet
+              </Text>
+            )}
+          </View>
+
+          <View style={styles.eventColumn}>
+            <Text style={[styles.eventTitle, { color: colors.tint }]}>Blur Events</Text>
+            {blurEvents.map((event, index) => (
+              <Text key={index} style={[styles.eventItem, { color: colors.text }]}>
+                {event}
+              </Text>
+            ))}
+            {blurEvents.length === 0 && (
+              <Text style={[styles.eventEmpty, { color: colors.subtitle }]}>
+                No blur events yet
+              </Text>
+            )}
+          </View>
+        </View>
+
+        {/* TV Features Info */}
+        <View style={styles.infoSection}>
+          <Text style={[styles.infoTitle, { color: colors.text }]}>TV Features Implemented</Text>
+          {[
+            '✅ onFocus/onBlur events',
+            '✅ DPAD navigation (up, down, left, right)',
+            '✅ SELECT button handling',
+            '✅ MENU button handling',
+            '✅ PLAY/PAUSE button handling',
+            '✅ nextFocus* directional mapping',
+            '✅ hasTVPreferredFocus for initial focus',
+            '✅ TVEventHandler for remote events',
+            '✅ Focus styles with scale and glow effects',
+            '✅ Proper focus chains and navigation'
+          ].map((feature, index) => (
+            <Text key={index} style={[styles.feature, { color: colors.subtitle }]}>
+              {feature}
+            </Text>
+          ))}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
-const useFocusDemoScreenStyles = function () {
-  const scale = useScale();
-  return StyleSheet.create({
-    headerImage: {
-      color: '#808080',
-      bottom: -45 * scale,
-      left: 0,
-      position: 'absolute',
-    },
-    titleContainer: {
-      flexDirection: 'row',
-      gap: 8 * scale,
-    },
-  });
-};
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  content: {
+    flex: 1,
+    padding: 20,
+  },
+  titleContainer: {
+    marginBottom: 20,
+  },
+  title: {
+    fontSize: 32,
+    fontWeight: 'bold',
+  },
+  subtitle: {
+    fontSize: 18,
+    marginBottom: 30,
+    fontWeight: '600',
+  },
+  demoSection: {
+    marginBottom: 30,
+  },
+  sectionTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
+  sectionText: {
+    fontSize: 16,
+    marginBottom: 20,
+  },
+  focusGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 15,
+    justifyContent: 'space-between',
+  },
+  focusButton: {
+    width: '48%',
+    height: 120,
+    borderRadius: 12,
+    padding: 15,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  focusButtonFocused: {
+    backgroundColor: '#2D2D2D',
+    transform: [{ scale: 1.05 }],
+  },
+  focusButtonText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 5,
+  },
+  focusHint: {
+    fontSize: 12,
+  },
+  eventLogs: {
+    flexDirection: 'row',
+    gap: 20,
+    marginBottom: 30,
+  },
+  eventColumn: {
+    flex: 1,
+  },
+  eventTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
+  eventItem: {
+    fontSize: 12,
+    marginBottom: 5,
+    padding: 5,
+    backgroundColor: 'rgba(45, 45, 45, 0.5)',
+    borderRadius: 4,
+  },
+  eventEmpty: {
+    fontSize: 14,
+    fontStyle: 'italic',
+  },
+  infoSection: {
+    marginBottom: 30,
+  },
+  infoTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 15,
+  },
+  feature: {
+    fontSize: 14,
+    marginBottom: 5,
+    paddingLeft: 10,
+  },
+});

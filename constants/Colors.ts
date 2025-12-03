@@ -3,26 +3,30 @@
  * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
  */
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#aaa';
+const tintColorLight = '#E50914';
+const tintColorDark = '#E50914';
 
 export const Colors = {
   light: {
-    text: '#11181C',
-    background: '#fff',
+    text: '#FFFFFF',
+    background: '#141414',
     tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
+    tabIconDefault: '#808080',
     tabIconSelected: tintColorLight,
-    link: '#0a7ea4',
+    card: '#1A1A1A',
+    border: '#2D2D2D',
+    focus: '#E50914',
+    subtitle: '#B3B3B3',
   },
   dark: {
-    text: '#ECEDEE',
-    background: '#151718',
+    text: '#FFFFFF',
+    background: '#141414',
     tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
+    tabIconDefault: '#808080',
     tabIconSelected: tintColorDark,
-    link: '#0a7ea4',
+    card: '#1A1A1A',
+    border: '#2D2D2D',
+    focus: '#E50914',
+    subtitle: '#B3B3B3',
   },
 };

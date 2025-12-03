@@ -34,6 +34,8 @@ export default function TabLayout() {
         tabBarActiveBackgroundColor: Colors[colorScheme ?? 'light'].background,
         tabBarStyle: {
           width: '100%',
+          backgroundColor: '#0f0f0f',
+          borderTopColor: '#333',
         },
         tabBarPosition: 'top',
         tabBarIconStyle: {
